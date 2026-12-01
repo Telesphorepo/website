@@ -18,6 +18,7 @@ const sidebar = [
             {label: 'From your computer', link: '/publish-from-a-project'},
             {label: 'From CI', link: '/publish-from-ci'},
             {label: 'Use packages in builds', link: '/use-packages'},
+            {label: 'Updates for an application', link: '/publish-an-updater'},
         ]
     },
     {
@@ -26,6 +27,7 @@ const sidebar = [
         items: [
             {label: 'Production setup', link: '/run-the-server'},
             {label: 'Repositories and access', link: '/repositories-and-access'},
+            {label: 'Repository domains', link: '/repository-domains'},
             {label: 'People and sign-in', link: '/people-and-sign-in'},
             {label: 'Single sign-on', link: '/single-sign-on'},
             {label: 'File storage', link: '/store-files-in-r2'},
