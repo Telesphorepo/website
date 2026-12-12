@@ -128,12 +128,14 @@ Change settings under **Settings** in the web UI. A change applies at once. Dura
 
 | Group | Where in the web UI |
 |---|---|
-| [Server identity](#server-identity), [General](#general), [Activity](#activity), [Publishing](#publishing), [Docker](#docker), [Download links](#download-links), [Nexus migration](#nexus-migration) | **Settings** › **General**, one section for each |
-| [Storage](#storage) | **Settings** › **Storage** |
+| [Server identity](#server-identity), [General](#general) | **Settings** › **General** |
+| [Domains](#domains) | **Settings** › **Domains** |
+| [Single sign-on](#single-sign-on), [Browser sessions](#browser-sessions), [Publishing](#publishing), [Download links](#download-links) | **Settings** › **Sign-in & security** (**Single sign-on** and **Sessions & tokens** tabs) |
+| [Storage](#storage), [Uploads and cleanup](#uploads-and-cleanup) | **Settings** › **Storage** (**Location** and **Uploads & cleanup** tabs) |
 | [Backups](#backups) | **Settings** › **Backups** |
-| [Network](#network) | **Settings** › **Network and proxy** |
 | [Edge delivery](#edge-delivery) | **Settings** › **Edge delivery** |
-| [Sign-in options](#sign-in-options) | **Settings** › **Sign-in options** |
+| [Network](#network), [TLS and direct uploads](#tls-and-direct-uploads) | **Settings** › **Network and proxy** (**Reverse proxy** and **TLS & direct uploads** tabs) |
+| [Activity](#activity) | **Settings** › **Activity** (**Retention** tab) |
 
 ### Force a setting
 
@@ -161,51 +163,45 @@ On **Settings** › **General**.
 
 | Key | Default | What it sets |
 |---|---|---|
-| `base_url` | none | **Public base URL**: the address that clients use. While it is empty, the first web sign-in of a person with **General settings** sets it, unless that address is `localhost` |
-| `repo_domains` | none | **Repository domains**: domains that each serve one repository at their root, each as `<domain>=<repository>`. A domain only reads. Docker repositories cannot have one. See [Repository domains](/repository-domains/) |
 | `log.level` | `info` | **Log level**: `debug`, `info`, `warn` or `error` |
-| `max_upload_size` | `2GiB` | **Max upload size**, also of one image layer |
 | `max_json_size` | `1MiB` | **Max JSON body size** of an API request |
-| `cookie.secure` | `true` | **Secure session cookie**: send it over HTTPS only |
-| `session_ttl` | `168h` | **Session lifetime** of a web sign-in |
 | `index.debounce` | `2s` | **Index rebuild delay** after a change |
 | `index.max_delay` | `30s` | **Max index rebuild delay** while changes go on |
-| `blobs.gc_grace` | `1h` | **Unused file grace period**: how long stored content that no file uses stays |
-| `upload.session_ttl` | `24h` | **Resumable upload lifetime** with no new data |
-| `delete.wait` | `2s` | **Background delete after**: a delete that takes longer goes on in the background |
-| `tls.cert_file`, `tls.key_file` | none | **TLS certificate file** and **TLS key file** (PEM), for HTTPS in the server. Set both or neither. Turning TLS on or off applies at the next start |
 
-### Activity
+### Domains
 
-On **Settings** › **General**.
+On **Settings** › **Domains**. See [Repository domains](/repository-domains/).
 
 | Key | Default | What it sets |
 |---|---|---|
-| `audit.retention` | `365d` | **Audit log retention** |
-| `stats.retention` | `400d` | **Download statistics retention**: how long the download counts of each day stay |
+| `base_url` | none | **Public base URL**: the canonical address that clients use. While it is empty, the first web sign-in of a person with **General settings** sets it, unless that address is `localhost` |
+| `alias_domains` | none | **Redirect domains**: additional domains (such as `repo.example.org`) that permanently redirect (`308`) GET and HEAD requests to `base_url`, keeping the path and query string |
+| `repo_domains` | none | **Repository domains**: domains that each serve one repository at their root, each as `<domain>=<repository>`. A domain only reads. Docker repositories cannot have one |
+| `nexus.redirects` | `false` | **Serve Nexus download URLs**: rewrite GET and HEAD `/repository/<name>/...` requests to the matching repository (or repository redirect) here so migrated builds keep working indefinitely. Needs **Manage the Nexus migration** |
+
+### Browser sessions
+
+On **Settings** › **Sign-in & security**, **Sessions & tokens** tab.
+
+| Key | Default | What it sets |
+|---|---|---|
+| `cookie.secure` | `true` | **Secure session cookie**: send it over HTTPS only |
+| `session_ttl` | `168h` | **Session lifetime** of a web sign-in while inactive |
+| `session_max_age` | `30d` | **Longest session**: absolute maximum lifetime of a web sign-in (including single sign-on) |
 
 ### Publishing
 
-On **Settings** › **General**.
+On **Settings** › **Sign-in & security**, **Sessions & tokens** tab.
 
 | Key | Default | What it sets |
 |---|---|---|
 | `publish.session_ttl` | `15m` | **Publish session lifetime**, at most `1h` |
+| `publish.session_max_age` | `6h` | **Longest publish**: absolute maximum lifetime of a renewed publish token, `1m` to `1d` |
 | `publish.device_ttl` | `90d` | **Device lifetime**: how long an approved computer can publish |
-
-### Docker
-
-On **Settings** › **General**. See [Push large images](/push-large-images/).
-
-| Key | Default | What it sets |
-|---|---|---|
-| `docker.direct_uploads` | `false` | **Expose the origin IP for Docker uploads**: send the layers of a push to `docker.upload_url`. It makes the IP address of the server public |
-| `docker.upload_url` | none | **Docker upload address**: the DNS-only name of the server, such as `https://upload.example.com`. Only a scheme and a host. Needed when `docker.direct_uploads` is on |
-| `docker.link_grace` | `24h` | **Unused layer grace period**: how long a layer that no image uses stays, at least `1s` |
 
 ### Download links
 
-On **Settings** › **General**.
+On **Settings** › **Sign-in & security**, **Sessions & tokens** tab.
 
 | Key | Default | What it sets |
 |---|---|---|
@@ -213,17 +209,9 @@ On **Settings** › **General**.
 | `links.max_ttl` | `7d` | **Longest download link lifetime**, at most `30d`. No link works longer, also one made before a change |
 | `links.secret` | made at the first link | **Download link key**: the key that signs the links, at least 32 characters. A new key ends every link made before |
 
-### Nexus migration
-
-On **Settings** › **General**, for a person with **Manage the Nexus migration**.
-
-| Key | Default | What it sets |
-|---|---|---|
-| `nexus.sync_interval` | `15m` | **Nexus sync interval**, at least `1m` |
-
 ### Storage
 
-On **Settings** › **Storage**. See [Store files in R2 or S3](/store-files-in-r2/).
+On **Settings** › **Storage**, **Location** tab. See [Store files in R2 or S3](/store-files-in-r2/).
 
 | Key | Default | What it sets |
 |---|---|---|
@@ -238,6 +226,18 @@ On **Settings** › **Storage**. See [Store files in R2 or S3](/store-files-in-r
 | `s3.redirect` | `true` | **Download from the bucket**: send downloads to a signed link of the bucket |
 | `presign_ttl` | `5m` | **Download link lifetime** of a signed link |
 
+### Uploads and cleanup
+
+On **Settings** › **Storage**, **Uploads & cleanup** tab.
+
+| Key | Default | What it sets |
+|---|---|---|
+| `max_upload_size` | `2GiB` | **Max upload size**, also of one image layer |
+| `upload.session_ttl` | `24h` | **Resumable upload lifetime** with no new data |
+| `blobs.gc_grace` | `1h` | **Unused file grace period**: how long stored content that no file uses stays |
+| `delete.wait` | `2s` | **Background delete after**: a delete that takes longer goes on in the background |
+| `docker.link_grace` | `24h` | **Unused layer grace period**: how long a Docker layer that no image uses stays, at least `1s` |
+
 ### Backups
 
 On **Settings** › **Backups**. See [Back up](/back-up-and-restore/#back-up).
@@ -250,12 +250,22 @@ On **Settings** › **Backups**. See [Back up](/back-up-and-restore/#back-up).
 
 ### Network
 
-On **Settings** › **Network and proxy**. See [Trust the proxy](/run-the-server/#trust-the-proxy).
+On **Settings** › **Network and proxy**, **Reverse proxy** tab. See [Trust the proxy](/run-the-server/#trust-the-proxy).
 
 | Key | Default | What it sets |
 |---|---|---|
 | `trusted_proxies` | none | **Trusted proxies**: the reverse proxies that the server trusts |
 | `network.probe_hosts` | none | **Address probe hosts**: two names of this server, one with only an IPv4 address and one with only an IPv6 address, such as `v4.repo.example.com` and `v6.repo.example.com`. **Add my address** on the **Access** tab of a repository uses them to add both addresses of your network |
+
+### TLS and direct uploads
+
+On **Settings** › **Network and proxy**, **TLS & direct uploads** tab. See [Push large images](/push-large-images/).
+
+| Key | Default | What it sets |
+|---|---|---|
+| `tls.cert_file`, `tls.key_file` | none | **TLS certificate file** and **TLS key file** (PEM), for HTTPS in the server. Set both or neither. Turning TLS on or off applies at the next start |
+| `docker.direct_uploads` | `false` | **Expose the origin IP for Docker uploads**: send the layers of a push to `docker.upload_url`. It makes the IP address of the server public |
+| `docker.upload_url` | none | **Docker upload address**: the DNS-only name of the server, such as `https://upload.example.com`. Only a scheme and a host. Needed when `docker.direct_uploads` is on |
 
 ### Edge delivery
 
@@ -270,9 +280,18 @@ On **Settings** › **Edge delivery**. See [edge delivery](https://github.com/Te
 | `edge.cloudflare_token` | none | **Cloudflare API token**: with it, the server deploys the Worker itself |
 | `edge.auto_deploy` | `true` | Deploy the Worker again when its regions, domains, storage or the server version change. Needs the token |
 
-### Sign-in options
+### Activity
 
-On **Settings** › **Sign-in options**. See [Single sign-on](/people-and-sign-in/#single-sign-on).
+On **Settings** › **Activity**, **Retention** tab.
+
+| Key | Default | What it sets |
+|---|---|---|
+| `audit.retention` | `365d` | **Audit log retention** |
+| `stats.retention` | `400d` | **Download statistics retention**: how long the download counts of each day stay |
+
+### Single sign-on
+
+On **Settings** › **Sign-in & security**, **Single sign-on** tab. See [Single sign-on](/people-and-sign-in/#single-sign-on).
 
 | Key | Default | What it sets |
 |---|---|---|

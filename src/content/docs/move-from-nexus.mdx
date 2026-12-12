@@ -43,7 +43,7 @@ Telesphorepo copies the repositories of a Nexus 3 server and keeps the copies in
 
 <Done>Done when the status next to the server name reads **Up to date**.</Done>
 
-The first sync copies every file, and the page shows its progress. Then Telesphorepo checks Nexus for new files every 15 minutes. Click **Sync now** to check at once.
+The first sync copies every file, and the page shows its progress. Then Telesphorepo checks Nexus for new files on that server's **Sync schedule** (every 15 minutes by default, configurable per server under **Connection & schedule**, or manual only). Click **Sync now** to check at once.
 
 ## Move your projects
 
@@ -83,7 +83,7 @@ Each repository switches over separately, and the others keep copying.
 
 A switched-over repository takes uploads, and it never copies from Nexus again. When the final sync of a whole repository fails, that repository stays as it was and keeps copying: fix the cause, then switch over again. Proxies and groups need no switch-over, because they serve from Telesphorepo already.
 
-When every repository has switched over, the server reads **Switched over**, and Telesphorepo deletes the saved Nexus password. Each developer then follows [After the switch-over](/move-projects-by-hand/#after-the-switch-over). To remove the Nexus server from Telesphorepo, click **Delete** on its page. The repositories and their files stay.
+When every repository has switched over, the server reads **Switched over**, and Telesphorepo deletes the saved Nexus password. Each developer then follows [After the switch-over](/move-projects-by-hand/#after-the-switch-over). If builds still download from old `/repository/<name>/...` Nexus paths, turn on **Serve Nexus download URLs** (`nexus.redirects`) on **Settings** › **Domains** so GET and HEAD requests keep resolving indefinitely (publishing always uses Telesphorepo's own addresses). To remove the Nexus server from Telesphorepo, click **Delete** on its page. The repositories and their files stay.
 
 ### Switch over a busy repository in stages
 
@@ -155,6 +155,6 @@ Choose the key in the **Signing key** column. Choose the Nexus key to keep the k
 <details>
 <summary>New files take too long to arrive</summary>
 
-Open **Settings** › **General**, and lower **Nexus sync interval**. The shortest is 1 minute.
+Open the Nexus server under **Settings** › **Nexus migration**, and change **Sync schedule** under **Connection & schedule**. The shortest interval is 1 minute.
 
 </details>

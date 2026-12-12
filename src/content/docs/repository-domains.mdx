@@ -18,13 +18,13 @@ A domain only reads. GET and HEAD work; any other method gets `405` with `Allow:
    }
    ```
 
-3. Open **Settings › General** and add a line to **Repository domains** for each domain, as `<domain>=<repository>`, for example `updater.example.com=releases`. The setting refuses a repository that does not exist, a Docker repository and an address of the server itself.
+3. Open **Settings › Domains** and add each domain under **Repository domains** (or add it on the repository's **Overview** tab). As a setting value (`repo_domains`), each line is `<domain>=<repository>`, for example `updater.example.com=releases`. The setting refuses a repository that does not exist, a Docker repository and an address of the server itself.
 
 The server takes the domain at once. A domain whose repository is renamed keeps working through the redirect of the old name. A domain whose repository is deleted answers `404`.
 
 ## Aliases of the base URL
 
-A domain that should open the whole server, such as an old name or a second top-level domain, is no repository domain. Redirect it to the base URL in the reverse proxy:
+A domain that should open the whole server, such as an old name or a second top-level domain, is no repository domain. Point it at the server (DNS and the reverse proxy) and add it under **Redirect domains** on **Settings › Domains** (`alias_domains`). Telesphorepo answers GET and HEAD requests on that host with `308 Permanent Redirect` to the canonical **Public base URL**, keeping the path and query string. You can also redirect it in your reverse proxy instead:
 
 ```text title="/etc/caddy/Caddyfile"
 repo.example.net, repo.example.org {
@@ -32,7 +32,7 @@ repo.example.net, repo.example.org {
 }
 ```
 
-Once the base URL is set, the server answers only for its host, `localhost`, `127.0.0.1`, `::1` and the Docker upload host. A request to any other host that is no repository domain gets `421 Misdirected Request`.
+Once the base URL is set, the server answers only for its host, its redirect domains, `localhost`, `127.0.0.1`, `::1` and any configured service hosts (such as the Docker upload host or address probe hosts). A request to any other host that is no repository domain gets `421 Misdirected Request`.
 
 ## Private repositories
 
@@ -46,6 +46,6 @@ Create a read token for the application under **Account › Tokens**, signed in 
 
 ## Edge delivery
 
-With edge delivery on, the Worker serves the domain too: its configuration has a route `<domain>/*` for each domain. With a Cloudflare API token in **Settings › Edge delivery** and **Deploy on its own** on, the server deploys the new routes itself 10 seconds after you add or remove a domain (or select **Deploy now**), and deletes the route of a removed domain. Without a token, download the Worker again (or the `wrangler.jsonc`) and run `bun run deploy`. Until the route is deployed, the server serves the domain itself. A Worker of a release without repository domains sends every request to the server while a domain is listed, and the page says why.
+With edge delivery on, the Worker serves the domain too: its configuration has a route `<domain>/*` for each domain. With a Cloudflare API token in **Settings › Edge delivery** and **Deploy on its own** on, the server deploys the new routes itself 10 seconds after you add or remove a domain (or select **Deploy now**), and deletes the route of a removed domain. Without a token, download the Worker again (or the `cloudflare.config.ts`) and run `bun run deploy`. Until the route is deployed, the server serves the domain itself. A Worker of a release without repository domains sends every request to the server while a domain is listed, and the page says why.
 
-A Worker route must be on a zone of the Cloudflare account of the Worker. A domain whose zone is in another Cloudflare account, or not on Cloudflare, gets no edge: take its route out of `wrangler.jsonc` before you deploy, and the server serves that domain itself. The deploy from the server stops at such a domain and names it and the account of its zone; deploy from a computer then.
+A Worker route must be on a zone of the Cloudflare account of the Worker. A domain whose zone is in another Cloudflare account, or not on Cloudflare, gets no edge: take its route out of `cloudflare.config.ts` before you deploy, and the server serves that domain itself. The deploy from the server stops at such a domain and names it and the account of its zone; deploy from a computer then.

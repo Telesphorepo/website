@@ -9,7 +9,7 @@ import Path from '../../components/choice/Path.astro';
 import Place from '../../components/docs/Place.astro';
 import Done from '../../components/docs/Done.astro';
 
-People sign in to Telesphorepo with the account they have at your identity provider. You add Telesphorepo as an app at the provider, copy the app's details into **Settings** › **Sign-in options**, and choose whether the provider's groups set each person's server permissions.
+People sign in to Telesphorepo with the account they have at your identity provider. You add Telesphorepo as an app at the provider, copy the app's details into **Settings** › **Sign-in & security**, and choose whether the provider's groups set each person's server permissions.
 
 <Choice questions={[
     {key: 'provider', label: 'Which provider?', options: [
@@ -25,7 +25,7 @@ People sign in to Telesphorepo with the account they have at your identity provi
 
 ## Before you start
 
-- The public address of the server is set: the **Public base URL** on **Settings** › **General**, as in [Set the public address](/run-the-server/#set-the-public-address). The return address of single sign-on starts with it.
+- The public address of the server is set: the **Public base URL** on **Settings** › **Domains**, as in [Set the public address](/run-the-server/#set-the-public-address). The return address of single sign-on starts with it.
 - You hold the server permission **Manage sign-in options**.
 - You can add apps at your provider.
 
@@ -44,7 +44,7 @@ The provider sends people back to Telesphorepo at the return address: the public
 
 <Steps>
 
-1. Open **Settings** › **Sign-in options**. Under **Connect your provider**, copy the **Return address**.
+1. Open **Settings** › **Sign-in & security**. Under **Connect your provider**, copy the **Return address**.
 
 </Steps>
 
@@ -144,7 +144,7 @@ To approve a computer for the CLI, a person signs in at the provider again. For 
 
 ## Connect Telesphorepo
 
-<Place where="In Telesphorepo, on Settings › Sign-in options" />
+<Place where="In Telesphorepo, on Settings › Sign-in & security" />
 
 <Steps>
 
@@ -284,7 +284,7 @@ Ask the provider to put the person's groups in a field of the ID token, or of it
 
 </Path>
 
-<Place where="In Telesphorepo, on Settings › Sign-in options" />
+<Place where="In Telesphorepo, on Settings › Sign-in & security" />
 
 <Steps>
 
