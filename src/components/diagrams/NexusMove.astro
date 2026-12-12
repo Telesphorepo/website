@@ -1,38 +1,61 @@
 ---
 /*
- * The move off Nexus: before, during and after. Each stage draws the same picture: your builds
- * above the server they publish to, Nexus on the left and Telesphorepo on the right. The builds
- * move from Nexus to Telesphorepo, and during the move Telesphorepo copies from Nexus.
+ * The move off Nexus, one repository at a time: before, during and after. Each stage draws the
+ * same picture: Nexus on the left, Telesphorepo on the right, and one row for each of three
+ * repositories. During the move one repository has switched over while the other two still run on
+ * Nexus, and Telesphorepo keeps copying them.
  *
- * Gold marks the one thing to look at in each stage: the server the builds publish to. The other
- * server is muted when it is not in play.
+ * Gold marks where builds use a repository. A copy that builds do not use yet is dashed, and a
+ * repository that builds have left is muted.
  */
 import Arrow from './Arrow.astro';
 import Figure from './Figure.astro';
 
-type Server = 'nexus' | 'telesphorepo';
+type Side = 'live' | 'copy' | 'left' | 'none';
+type Row = { repo: string; nexus: Side; telesphorepo: Side };
 
-const stages: { name: string; text: string; target: Server; copy: boolean }[] = [
-    { name: 'Before', text: 'Builds publish to Nexus.', target: 'nexus', copy: false },
-    { name: 'During', text: 'Telesphorepo copies new uploads. Builds still publish to Nexus.', target: 'nexus', copy: true },
-    { name: 'After', text: 'Builds publish to Telesphorepo.', target: 'telesphorepo', copy: false },
+const repos = ['maven', 'npm', 'docker'];
+const row = (repo: string, switched: boolean): Row =>
+    switched ? { repo, nexus: 'left', telesphorepo: 'live' } : { repo, nexus: 'live', telesphorepo: 'copy' };
+
+const stages: { name: string; text: string; rows: Row[] }[] = [
+    {
+        name: 'Before',
+        text: 'Every repository runs on Nexus.',
+        rows: repos.map((repo) => ({ repo, nexus: 'live', telesphorepo: 'none' })),
+    },
+    {
+        name: 'During',
+        text: 'Switch a repository over when it is ready. The rest keep running on Nexus, and Telesphorepo keeps copying them.',
+        rows: repos.map((repo, i) => row(repo, i === 0)),
+    },
+    {
+        name: 'After',
+        text: 'Every repository runs on Telesphorepo.',
+        rows: repos.map((repo) => row(repo, true)),
+    },
 ];
 ---
 
 <Figure
-    caption="Your builds keep working at every stage."
-    summary="Moving off Nexus has three stages. Before: builds publish to Nexus. During: Telesphorepo copies new uploads from Nexus, and builds still publish to Nexus. After: builds publish to Telesphorepo."
+    caption="You switch one repository at a time, so builds keep working at every stage. Gold marks where builds go."
+    summary="Moving off Nexus happens one repository at a time. Before: every repository runs on Nexus. During: you switch a repository over to Telesphorepo when it is ready, while the others keep running on Nexus and Telesphorepo keeps copying them. After: every repository runs on Telesphorepo."
 >
     <ol class="stages">
         {stages.map((stage) => (
             <li class="stage">
                 <p class="name">{stage.name}</p>
-                <div class:list={['scene', `to-${stage.target}`]} aria-hidden="true">
-                    <span class="node builds">Your builds</span>
-                    <span class="down"><Arrow/></span>
-                    <span class:list={['node', 'nexus', { target: stage.target === 'nexus', idle: stage.target !== 'nexus' && !stage.copy }]}>Nexus</span>
-                    <span class="across">{stage.copy && <Arrow/>}</span>
-                    <span class:list={['node', 'telesphorepo', { target: stage.target === 'telesphorepo', idle: stage.target !== 'telesphorepo' && !stage.copy }]}>Telesphorepo</span>
+                <div class="scene" aria-hidden="true">
+                    <span class="server">Nexus</span>
+                    <span/>
+                    <span class="server">Telesphorepo</span>
+                    {stage.rows.map(({ repo, nexus, telesphorepo }) => (
+                        <>
+                            <span class:list={['repo', nexus]}>{nexus !== 'none' && repo}</span>
+                            <span class="across">{telesphorepo === 'copy' && <Arrow/>}</span>
+                            <span class:list={['repo', telesphorepo]}>{telesphorepo !== 'none' && repo}</span>
+                        </>
+                    ))}
                 </div>
                 <p class="text">{stage.text}</p>
             </li>
@@ -73,81 +96,67 @@ const stages: { name: string; text: string; target: Server; copy: boolean }[] = 
         text-wrap: pretty;
     }
 
-    /*
-     * The picture: Nexus, a gap for the copy arrow, Telesphorepo. The builds and their arrow sit in
-     * the column of the server they publish to.
-     */
+    /* The picture: a Nexus column, a gap for the copy arrows, and a Telesphorepo column. */
     .scene {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 2.25rem minmax(0, 1fr);
-        grid-template-rows: auto 1.75rem auto;
+        grid-template-columns: minmax(0, 1fr) 1.75rem minmax(0, 1fr);
+        grid-auto-rows: auto;
+        row-gap: 0.375rem;
         align-items: center;
-        justify-items: stretch;
     }
 
-    .node {
-        padding: 0.5rem 0.25rem;
-        border: 2px solid transparent;
-        border-radius: 8px;
-        background-color: var(--tr-raised);
-        color: var(--tr-body);
-        font-weight: 500;
+    .server {
+        margin-bottom: 0.125rem;
+        color: var(--tr-muted);
+        font-size: 0.75rem;
+        font-weight: 600;
         text-align: center;
         white-space: nowrap;
     }
 
-    .builds {
-        grid-row: 1;
-        background-color: var(--tr-surface);
+    .repo {
+        min-height: 2.125rem;
+        padding: 0.375rem 0.25rem;
+        border: 2px solid transparent;
+        border-radius: 8px;
+        font-family: var(--sl-font-mono);
+        font-size: 0.8125rem;
+        text-align: center;
+        white-space: nowrap;
     }
 
-    .down {
-        display: flex;
-        grid-row: 2;
-        justify-content: center;
-        rotate: 90deg;
+    /* Builds use this one. */
+    .live {
+        border-color: var(--tr-accent);
+        background-color: var(--tr-raised);
+        color: var(--tr-heading);
+        font-weight: 600;
     }
 
-    .to-nexus .builds,
-    .to-nexus .down {
-        grid-column: 1;
+    /* Telesphorepo keeps a copy in sync; builds do not use it yet. */
+    .copy {
+        border: 2px dashed var(--tr-line-strong);
+        color: var(--tr-body);
     }
 
-    .to-telesphorepo .builds,
-    .to-telesphorepo .down {
-        grid-column: 3;
+    /* Builds have moved off this one. */
+    .left {
+        border-color: var(--tr-line);
+        color: var(--tr-muted);
     }
 
-    .nexus {
-        grid-row: 3;
-        grid-column: 1;
+    /* Nothing here yet. */
+    .none {
+        border: 2px dashed var(--tr-line);
     }
 
     .across {
         display: flex;
-        grid-row: 3;
-        grid-column: 2;
         justify-content: center;
     }
 
-    .telesphorepo {
-        grid-row: 3;
-        grid-column: 3;
-    }
-
-    .target {
-        border-color: var(--tr-accent);
-        font-weight: 600;
-    }
-
-    .idle {
-        background-color: transparent;
-        border-color: var(--tr-line);
-        color: var(--tr-muted);
-        font-weight: 400;
-    }
-
-    @container (max-width: 50rem) {
+    /* Side by side down to 34rem, which fits the docs column; stacked on a phone. */
+    @container (max-width: 34rem) {
         .stages {
             grid-template-columns: minmax(0, 1fr);
         }

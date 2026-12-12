@@ -1,0 +1,361 @@
+---
+/*
+ * Where artifact registries sit: how easy they are to run (across) against how much they do for you
+ * (up), with the price under each name. Telesphorepo is the gold ticket in the top right.
+ *
+ * The two axes share one style: a line along the plot edge that ends in an arrow, and a title
+ * centered beside it. The four quadrants share one style too: a short label in their outer corner
+ * that says what the two axes mean there. The top right is tinted, because that is the place to be.
+ *
+ * The plot is HTML, not SVG, so the names keep their real font size on a phone. Each product is a
+ * button at a percentage of the plot. Hovering, focusing or tapping one opens its note in a card
+ * beside the dot: below it in the top half, above it in the bottom half. `side` puts the name to
+ * the left of the dot near the right edge, and the card grows leftward with it.
+ */
+type Product = { name: string; price: string; x: number; y: number; note: string; side?: 'left'; us?: boolean };
+
+const products: Product[] = [
+    { name: 'Telesphorepo', price: 'Free', x: 86, y: 86, side: 'left', us: true, note: 'Does what the big ones do, stays easy to run, and costs nothing.' },
+    { name: 'JFrog Artifactory', price: '$$$', x: 34, y: 78, note: 'Genuinely great and does almost everything. It costs enterprise money, and someone to run it.' },
+    { name: 'kkRepo', price: 'Free', x: 8, y: 68, note: 'A free stand-in for Nexus, so it asks as much of you. Bring your own MySQL and S3.' },
+    { name: 'Nexus Repository', price: '$$', x: 24, y: 55, note: 'Adding one person is a ritual of roles and privileges, and more of it is paid every year.' },
+    { name: 'Reposilite', price: 'Free', x: 72, y: 30, side: 'left', note: 'Light and easy to run, for Maven only.' },
+    { name: 'Verdaccio', price: 'Free', x: 60, y: 14, note: 'Light and easy to run, for npm only.' },
+];
+
+const quadrants = [
+    { place: 'top-left', text: 'Does a lot, hard to run' },
+    { place: 'top-right', text: 'Does a lot, easy to run' },
+    { place: 'bottom-left', text: 'Does little, hard to run' },
+    { place: 'bottom-right', text: 'Does little, easy to run' },
+];
+
+
+const mark = 'M4 0H60A4 4 0 0 1 64 4V15A5 5 0 0 0 64 25V36A4 4 0 0 1 60 40H4A4 4 0 0 1 0 36V25A5 5 0 0 0 0 15V4A4 4 0 0 1 4 0ZM12 6H40L33 13H26V27L19 34V13H5ZM44 4A1 1 0 0 1 46 4V6A1 1 0 0 1 44 6ZM44 10A1 1 0 0 1 46 10V12A1 1 0 0 1 44 12ZM44 16A1 1 0 0 1 46 16V18A1 1 0 0 1 44 18ZM44 22A1 1 0 0 1 46 22V24A1 1 0 0 1 44 24ZM44 28A1 1 0 0 1 46 28V30A1 1 0 0 1 44 30ZM44 34A1 1 0 0 1 46 34V36A1 1 0 0 1 44 36Z';
+---
+
+<figure class="tr-landscape not-content" data-landscape>
+    <div class="frame">
+        <p class="axis-title y-title" aria-hidden="true">Does more for you</p>
+        <div class="plot" role="group" aria-label="Artifact registries by how easy they are to run and how much they do for you">
+            <span class="quadrant-tint" aria-hidden="true"/>
+            {quadrants.map(({ place, text }) => <span class:list={['quadrant', place]} aria-hidden="true">{text}</span>)}
+            {products.map(({ name, price, x, y, note, side, us }) => (
+                <button type="button" class:list={['product', side, { us }]} style={`left: ${x}%; bottom: ${y}%`} data-note={note} aria-label={`${name}, ${price}. ${note}`}>
+                    {us
+                        ? <svg class="pip ticket" viewBox="0 0 64 40" aria-hidden="true"><path fill-rule="evenodd" d={mark}/></svg>
+                        : <span class="pip" aria-hidden="true"/>}
+                    <span class="label" aria-hidden="true"><span class="name">{name}</span><span class="price">{price}</span></span>
+                    <span class:list={['tip', y > 50 ? 'below' : 'above']} aria-hidden="true">{note}</span>
+                </button>
+            ))}
+        </div>
+        <p class="axis-title x-title" aria-hidden="true">Easier to run</p>
+    </div>
+    <figcaption><span class="on-hover">Hover over</span><span class="on-touch">Tap</span> a name to see why it sits there.</figcaption>
+</figure>
+
+<style>
+    .tr-landscape {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        max-width: 56rem;
+        margin: 2.5rem auto 0;
+    }
+
+    .frame {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        column-gap: 0.75rem;
+        row-gap: 0.75rem;
+    }
+
+    /* Both axis titles: the same size, weight and arrow, centered on their axis. */
+    .axis-title {
+        margin: 0;
+        color: var(--tr-heading);
+        font-size: 0.875rem;
+        font-weight: 600;
+        letter-spacing: -0.005em;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .axis-title::after {
+        content: ' \2192';
+        color: var(--tr-accent);
+    }
+
+    .y-title {
+        grid-row: 1;
+        grid-column: 1;
+        align-self: center;
+        writing-mode: vertical-rl;
+        rotate: 180deg;
+    }
+
+    .x-title {
+        grid-row: 2;
+        grid-column: 2;
+    }
+
+    /*
+     * The plot: a paper card. Its left and bottom edges are the axes, drawn the same, and the two
+     * middle lines split it into quadrants.
+     */
+    .plot {
+        grid-row: 1;
+        grid-column: 2;
+        position: relative;
+        aspect-ratio: 16 / 10;
+        min-height: 20rem;
+        border-left: 2px solid var(--tr-control);
+        border-bottom: 2px solid var(--tr-control);
+        border-radius: 0 14px 0 0;
+        background-color: var(--tr-surface);
+        background-image:
+            linear-gradient(to right, transparent calc(50% - 0.5px), var(--tr-line-strong) calc(50% - 0.5px), var(--tr-line-strong) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+            linear-gradient(to bottom, transparent calc(50% - 0.5px), var(--tr-line-strong) calc(50% - 0.5px), var(--tr-line-strong) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+            var(--tr-grain);
+        box-shadow: var(--tr-paper-shadow);
+    }
+
+    .quadrant-tint {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 50%;
+        height: 50%;
+        border-radius: 0 14px 0 0;
+        background-color: var(--tr-accent);
+        opacity: 0.07;
+    }
+
+    /* The four quadrant labels: one style, each in the outer corner of its quadrant. */
+    .quadrant {
+        position: absolute;
+        max-width: 45%;
+        color: var(--tr-muted);
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .top-left {
+        top: 0.75rem;
+        left: 0.875rem;
+    }
+
+    .top-right {
+        top: 0.75rem;
+        right: 0.875rem;
+        color: var(--tr-accent);
+        text-align: right;
+    }
+
+    .bottom-left {
+        bottom: 0.75rem;
+        left: 0.875rem;
+    }
+
+    .bottom-right {
+        right: 0.875rem;
+        bottom: 0.75rem;
+        text-align: right;
+    }
+
+    /* A product: the dot sits on its point, and the name hangs beside it. */
+    .product {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        translate: -0.75rem 50%;
+    }
+
+    .product.left {
+        flex-direction: row-reverse;
+        text-align: right;
+        translate: calc(-100% + 0.75rem) 50%;
+    }
+
+    .product.us.left {
+        translate: calc(-100% + 1.5rem) 50%;
+    }
+
+    .product:focus-visible {
+        outline: 2px solid var(--tr-accent);
+        outline-offset: 2px;
+    }
+
+    .pip {
+        flex-shrink: 0;
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid var(--tr-control);
+        border-radius: 50%;
+        background-color: var(--tr-raised);
+        transition: scale 200ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 150ms ease;
+    }
+
+    .pip.ticket {
+        width: 2.5rem;
+        height: auto;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        fill: var(--tr-gold);
+        filter: drop-shadow(0 2px 4px rgb(5 7 26 / 0.45));
+    }
+
+    .label {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.25;
+    }
+
+    .name {
+        color: var(--tr-body);
+        font-size: 0.875rem;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: color 150ms ease;
+    }
+
+    .price {
+        color: var(--tr-muted);
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .us .name {
+        color: var(--tr-heading);
+        font-size: 1rem;
+    }
+
+    .us .price {
+        color: var(--tr-accent);
+        font-weight: 600;
+    }
+
+    .product:is(:hover, :focus) .pip {
+        scale: 1.3;
+        border-color: var(--tr-accent);
+    }
+
+    .product:is(:hover, :focus) .name {
+        color: var(--tr-heading);
+    }
+
+    /*
+     * The note card. It hangs off the dot: its near edge lines up with the dot, so the name and
+     * the note read as one thing. A focused product that is no longer hovered hides its card while
+     * the pointer is on another, so only one card shows at a time.
+     */
+    .tip {
+        position: absolute;
+        left: 0;
+        z-index: 2;
+        width: max-content;
+        max-width: min(17rem, 70vw);
+        padding: 0.625rem 0.75rem;
+        border-radius: 10px;
+        background-color: var(--tr-raised);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 8px 24px -8px rgb(5 7 26 / 0.7);
+        color: var(--tr-heading);
+        font-size: 0.875rem;
+        font-weight: 400;
+        line-height: 1.45;
+        text-align: left;
+        text-wrap: pretty;
+        white-space: normal;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 150ms ease, translate 150ms ease, visibility 0s linear 150ms;
+    }
+
+    .left .tip {
+        right: 0;
+        left: auto;
+    }
+
+    .tip.below {
+        top: calc(100% + 0.375rem);
+        translate: 0 -0.25rem;
+    }
+
+    .tip.above {
+        bottom: calc(100% + 0.375rem);
+        translate: 0 0.25rem;
+    }
+
+    .product:is(:hover, :focus) .tip {
+        opacity: 1;
+        visibility: visible;
+        translate: 0 0;
+        transition: opacity 150ms ease, translate 150ms ease, visibility 0s;
+    }
+
+    .plot:has(.product:hover) .product:focus:not(:hover) .tip {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    .product:is(:hover, :focus) {
+        z-index: 3;
+    }
+
+    .tr-landscape figcaption {
+        color: var(--tr-muted);
+        font-size: 0.875rem;
+        text-align: center;
+    }
+
+    /* The hint names the gesture the device has: hover with a mouse, tap on a touch screen. */
+    .on-hover {
+        display: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .on-hover {
+            display: inline;
+        }
+
+        .on-touch {
+            display: none;
+        }
+    }
+
+    @media (max-width: 40rem) {
+        .plot {
+            aspect-ratio: auto;
+            height: 26rem;
+        }
+
+        .quadrant {
+            font-size: 0.6875rem;
+        }
+
+        .name {
+            font-size: 0.8125rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pip,
+        .name,
+        .tip {
+            transition: none;
+        }
+    }
+</style>

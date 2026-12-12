@@ -1,7 +1,7 @@
 ---
 /*
  * Seamless horizontal logo marquee of every artifact ecosystem Telesphorepo serves.
- * The SVGs match the server's own format plugin icons. Pauses on hover/focus and falls back
+ * The SVGs match the server's own format plugin icons. Pauses on hover and falls back
  * to a static wrapped row when prefers-reduced-motion is set.
  */
 const formats = [
@@ -21,7 +21,7 @@ const formats = [
 ---
 
 <div class="tr-marquee-wrap not-content">
-    <a class="tr-marquee-viewport" href="/repository-addresses/" aria-label="Supported formats: Maven, Gradle, npm, Python, Cargo, NuGet, Docker, Helm, Debian, Arch, RPM, and Raw files">
+    <div class="tr-marquee-viewport" role="group" aria-label="Supported formats">
         <div class="tr-marquee-track">
             {formats.map(({ name, svg }) => (
                 <span class="tr-marquee-item">
@@ -36,7 +36,7 @@ const formats = [
                 </span>
             ))}
         </div>
-    </a>
+    </div>
 </div>
 
 <style>
@@ -49,16 +49,8 @@ const formats = [
         display: block;
         overflow: hidden;
         padding-block: 0.375rem;
-        color: inherit;
-        text-decoration: none;
         mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
         -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-    }
-
-    .tr-marquee-viewport:focus-visible {
-        outline: 2px solid var(--tr-accent);
-        outline-offset: 4px;
-        border-radius: 6px;
     }
 
     .tr-marquee-track {
@@ -68,8 +60,7 @@ const formats = [
         animation: tr-marquee 36s linear infinite;
     }
 
-    .tr-marquee-viewport:hover .tr-marquee-track,
-    .tr-marquee-viewport:focus-visible .tr-marquee-track {
+    .tr-marquee-viewport:hover .tr-marquee-track {
         animation-play-state: paused;
     }
 
@@ -80,7 +71,6 @@ const formats = [
         padding-inline: 1.5rem;
         color: var(--tr-muted);
         white-space: nowrap;
-        transition: color 150ms ease;
     }
 
     .tr-marquee-icon {
@@ -91,7 +81,6 @@ const formats = [
         height: 1.375rem;
         flex-shrink: 0;
         color: var(--tr-muted);
-        transition: color 150ms ease;
     }
 
     .tr-marquee-icon :global(svg) {
@@ -104,14 +93,6 @@ const formats = [
         font-size: 0.9375rem;
         font-weight: 500;
         letter-spacing: -0.01em;
-    }
-
-    .tr-marquee-viewport:hover .tr-marquee-item {
-        color: var(--tr-heading);
-    }
-
-    .tr-marquee-viewport:hover .tr-marquee-icon {
-        color: var(--tr-accent);
     }
 
     @keyframes tr-marquee {
@@ -142,11 +123,6 @@ const formats = [
 
         .tr-marquee-item[aria-hidden='true'] {
             display: none;
-        }
-
-        .tr-marquee-item,
-        .tr-marquee-icon {
-            transition: none;
         }
     }
 </style>

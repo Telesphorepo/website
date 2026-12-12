@@ -107,6 +107,26 @@
 [data-has-hero] .sl-markdown-content .sl-heading-wrapper.level-h2 {
     margin-top: var(--tr-section-gap);
     margin-bottom: 0;
+    text-wrap: balance;
+}
+
+/*
+ * A centered section: the heading, the text and the picture under them share one center line. The
+ * heading may use the full width, so it stays on one line wherever it fits.
+ */
+.tr-centered {
+    text-align: center;
+}
+
+[data-has-hero] .sl-markdown-content .tr-centered > .sl-heading-wrapper,
+[data-has-hero] .sl-markdown-content .tr-centered h2 {
+    max-width: none;
+}
+
+[data-has-hero] .sl-markdown-content .tr-centered > p {
+    max-width: var(--tr-measure);
+    margin: 1rem auto 0;
+    font-size: 1.0625rem;
 }
 
 [data-has-hero] .sl-markdown-content > p {
@@ -172,6 +192,12 @@
     }
 }
 
+/* A split under its own heading: the text and the picture start together, under the heading. */
+[data-has-hero] .sl-markdown-content .tr-split.tr-split-under {
+    align-items: start;
+    margin-top: 1rem;
+}
+
 [data-has-hero] .sl-markdown-content .tr-split.tr-section {
     margin-top: var(--tr-section-gap);
 }
@@ -223,6 +249,20 @@
 @media (min-width: 44rem) {
     .tr-features {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* A stacked variant: one item to a row at every width, for the side of a split. */
+.tr-features.tr-features-stack {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0;
+}
+
+/* A three-column variant for short items, from 60rem. */
+@media (min-width: 60rem) {
+    .tr-features-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 3rem;
     }
 }
 
@@ -370,6 +410,25 @@
     .tr-features strong,
     .tr-entries a,
     .tr-entries a::after {
+        transition: none;
+    }
+}
+
+
+/* The bleeped word in a heading: blurred, and clear on hover. */
+
+.tr-bleep {
+    display: inline-block;
+    filter: blur(0.12em);
+    transition: filter 200ms ease;
+}
+
+.tr-bleep:hover {
+    filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tr-bleep {
         transition: none;
     }
 }
