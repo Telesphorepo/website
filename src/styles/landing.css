@@ -96,7 +96,7 @@
 }
 
 [data-has-hero] .sl-markdown-content h2:not(:where(.not-content *)) {
-    max-width: 24ch;
+    max-width: 38ch;
     font-size: clamp(1.75rem, 1.25rem + 2vw, 2.5rem);
     font-weight: 600;
     letter-spacing: -0.03em;
