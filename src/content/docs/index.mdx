@@ -1,33 +1,37 @@
 ---
 title: Telesphorepo
-description: A self-hosted artifact repository that's delightfully simple to use, yet remarkably sophisticated. It serves Maven, npm, Python, Cargo, NuGet, Docker, Helm, Debian, Arch, RPM and raw files.
+description: A self-hosted artifact registry that's delightfully simple to use, yet remarkably sophisticated — with zero-secret publishing, built-in Nexus migration, and global edge delivery across 11 package formats.
 template: splash
 editUrl: false
 lastUpdated: false
 hero:
   title: Delightfully simple to use,<br> yet remarkably sophisticated.
-  tagline: Telesphorepo is a self-hosted artifact repository for Maven, npm, Python, Cargo, NuGet, Docker, Helm, Debian, Arch, RPM and raw files. It has the high-value features, and it's free and open source.
+  tagline: One self-hosted artifact registry for every package, container and release your team ships — with zero-secret publishing, built-in Nexus migration and global edge delivery.
   actions:
+    - text: Explore live instance
+      link: https://telesphorepo.com
+      variant: primary
     - text: Quick start
       link: /quick-start/
-      variant: primary
-    - text: Try the live demo
-      link: https://telesphorepo.com
       variant: secondary
 ---
 
 import Ticket from '../../components/landing/Ticket.astro';
+import RunSlip from '../../components/landing/RunSlip.astro';
 
 <div class="tr-split tr-section tr-flip">
 <div>
 
 ## One command to publish
 
-Run `telesphorepo publish`, and the CLI runs the publish command of your own build tool: `mvn deploy`, `npm publish`, `cargo publish`, `dotnet pack`, `helm push`. You set the project up once, with one line from the web UI. You add no repository address and no password to the build.
+Stop hand-editing `settings.xml`, `.npmrc`, or rotating static CI deploy keys. Wire up a project once with one line from the web UI, then run `telesphorepo publish` — it drives `mvn deploy`, `npm publish`, `cargo publish`, `dotnet pack`, `helm push`, and `docker push` behind a short-lived token that expires when the publish finishes.
 
-Run the same command in GitHub Actions and in Jenkins. Push Docker images with no `docker login`.
+The exact same command runs on your laptop, in GitHub Actions, and in Jenkins — with no secrets stored in CI and no `docker login`.
 
+<nav class="tr-more-row not-content" aria-label="Publishing guides">
 <a class="tr-more" href="/publish-from-a-project/">Publish from your computer</a>
+<a class="tr-more" href="/publish-from-ci/">Publish from CI</a>
+</nav>
 
 </div>
 <figure class="tr-ticket-figure not-content">
@@ -38,42 +42,46 @@ Run the same command in GitHub Actions and in Jenkins. Push Docker images with n
         stub={['Admit', 'one']}
         stamp="Published"
     />
-    <figcaption>An example: a package published from GitHub Actions.</figcaption>
+    <figcaption>A short-lived publish ticket minted automatically from GitHub Actions.</figcaption>
 </figure>
 </div>
 
-## Only the features you actually want
+## Built for real teams, without the enterprise tax
 
-Other artifact servers have a ton of features, but they're either really expensive or no fun to use. Telesphorepo has the high-value ones, and it's still easy to use.
+Most artifact servers force a trade-off between clunky legacy software and expensive enterprise suites. Telesphorepo ships the capabilities teams actually rely on — fast, cohesive, and free.
 
 <ul class="tr-features not-content">
-<li><a href="/use-packages/"><strong>Every repository explains itself</strong><span>Open a repository and copy the setup for your tool, with your address filled in: Maven, Gradle, npm, pip, Cargo, apt, dnf, Docker.</span></a></li>
-<li><a href="/repositories-and-access/#add-public-packages"><strong>Proxies and groups</strong><span>Keep a copy of what your builds download from Maven Central, npm or PyPI. Serve it with your own packages from one address.</span></a></li>
-<li><a href="/publish-from-ci/"><strong>Publish from GitHub Actions and Jenkins</strong><span>A job runs the same <code>telesphorepo publish</code> that you run on your computer, and you add no key to the CI system.</span></a></li>
-<li><a href="/move-from-nexus/"><strong>A way out of Nexus</strong><span>Add your Nexus 3 server. Telesphorepo copies its repositories and keeps them in sync until you switch over.</span></a></li>
-<li><div><strong>Search that stays fast</strong><span>A search takes the same time with a million files as with a hundred thousand.</span></div></li>
-<li><a href="https://github.com/Telesphorepo/Telesphorepo/tree/main/edge"><strong>Downloads from a nearby region</strong><span>With Cloudflare R2, people far from the server download from a bucket near them.</span></a></li>
-<li><a href="/back-up-and-restore/"><strong>Backups built in</strong><span>The server writes a backup every day and keeps the last seven. One command restores one.</span></a></li>
-<li><a href="/people-and-sign-in/"><strong>The sign-in your company has</strong><span>Single sign-on with any OpenID Connect provider, passkeys, permissions for each repository, and an audit log.</span></a></li>
+<li><a href="/move-from-nexus/"><strong>Zero-downtime migration from Nexus 3</strong><span>Mirror live Nexus repositories continuously, rehearse publishing safely before cut-over, and keep legacy <code>/repository/...</code> download links working indefinitely.</span></a></li>
+<li><a href="/repositories-and-access/#add-public-packages"><strong>Caching proxies and virtual groups</strong><span>Mirror upstream registries like Maven Central, npm, PyPI and Docker Hub, and serve them alongside private packages from one URL.</span></a></li>
+<li><a href="/repository-domains/"><strong>Custom repository domains</strong><span>Serve any repository at the root of its own domain (<code>updater.example.com</code>) for app updaters and permanent release links, plus built-in redirect domains.</span></a></li>
+<li><a href="https://github.com/Telesphorepo/Telesphorepo/tree/main/edge"><strong>Global edge delivery on R2</strong><span>Replicate artifacts across Cloudflare R2 regions so distributed builds and end users download from the nearest bucket with zero R2 egress fees.</span></a></li>
+<li><a href="/people-and-sign-in/"><strong>Enterprise sign-in and access control</strong><span>Single sign-on with Okta, Entra ID, Keycloak or any OpenID Connect provider, group-to-permission mapping, passkeys, per-repo IP allowlists and a searchable audit log.</span></a></li>
+<li><a href="/repositories-and-access/"><strong>Automatic package signing</strong><span>Generate or import Ed25519 and GPG keys right in the UI so Debian, Arch and RPM repository metadata stays signed on every publish.</span></a></li>
+<li><a href="/back-up-and-restore/"><strong>Built-in backups and restore</strong><span>Scheduled daily backups with configurable retention out of the box, and a single command to restore your whole server.</span></a></li>
+<li><a href="/run-the-server/"><strong>Effortless to operate</strong><span>Configure storage (local disk, R2, S3 or SeaweedFS), domains, SSO and retention live in the web UI — no JVM to tune, no external database to run, no restart required.</span></a></li>
 </ul>
 
-<div class="tr-free tr-paper">
+<div class="tr-split tr-section">
 <div>
 
-## Free, and yours to run
+## Self-hosted, open source, and up in 30 seconds
 
-The server is open source under AGPL-3.0, and the CLI under MIT. You pay nothing, for any number of people, and you run it on your own server.
+Run Telesphorepo on your own server with no seat limits, no paywalled SSO, and no gated features. The server is open source under AGPL-3.0, and the CLI is MIT.
 
+<nav class="tr-more-row not-content" aria-label="Telesphorepo links">
+<a class="tr-more" href="https://telesphorepo.com">Explore live instance</a>
 <a class="tr-more" href="https://github.com/Telesphorepo/Telesphorepo">Source on GitHub</a>
+</nav>
 
 </div>
+<RunSlip />
 </div>
 
 ## Start here
 
-<div class="tr-entries not-content">
-<a href="/quick-start/"><span class="tr-entry-title">Quick start</span><span class="tr-entry-text">Run the server on your computer and publish a first package.</span></a>
-<a href="/install-cli/"><span class="tr-entry-title">Publish a package</span><span class="tr-entry-text">Install the CLI, set up the project once, then run one command.</span></a>
-<a href="/run-the-server/"><span class="tr-entry-title">Run it for your team</span><span class="tr-entry-text">Put the server behind HTTPS, then add repositories and people.</span></a>
-<a href="/move-from-nexus/"><span class="tr-entry-title">Move from Nexus</span><span class="tr-entry-text">Copy your Nexus repositories, then move each project.</span></a>
-</div>
+<nav class="tr-entries not-content" aria-label="Start here">
+<a href="/quick-start/"><span class="tr-entry-title">Quick start</span><span class="tr-entry-text">Launch a local server and publish your first package in minutes.</span></a>
+<a href="/install-cli/"><span class="tr-entry-title">Publish a package</span><span class="tr-entry-text">Install the CLI, set up a project once, and publish with one command.</span></a>
+<a href="/run-the-server/"><span class="tr-entry-title">Run it for your team</span><span class="tr-entry-text">Put Telesphorepo behind HTTPS, then set up domains, storage and single sign-on.</span></a>
+<a href="/move-from-nexus/"><span class="tr-entry-title">Move from Nexus</span><span class="tr-entry-text">Mirror your Nexus 3 repositories, rehearse publishing, and switch over cleanly.</span></a>
+</nav>

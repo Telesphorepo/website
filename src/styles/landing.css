@@ -135,6 +135,22 @@
     translate: 0.25rem 0;
 }
 
+.tr-more-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+    margin-top: 1.25rem;
+}
+
+.tr-more-row .tr-more {
+    margin-top: 0;
+    color: var(--tr-link);
+}
+
+.tr-more-row .tr-more:hover {
+    color: var(--tr-accent-high);
+}
+
 /* A text column next to a picture. The text and the picture share one row and center on each other. */
 
 .tr-split {
@@ -262,25 +278,8 @@
     border-radius: 4px;
 }
 
-/* Free: one short paragraph on a paper card as wide as its text. */
-
-.tr-free {
-    width: fit-content;
-    max-width: 100%;
-    margin-top: var(--tr-section-gap);
-    padding: clamp(1.75rem, 1rem + 3vw, 3.5rem);
-    border-radius: 16px;
-}
-
-[data-has-hero] .sl-markdown-content .tr-free .sl-heading-wrapper.level-h2,
 [data-has-hero] .sl-markdown-content .tr-split .sl-heading-wrapper.level-h2 {
     margin-top: 0;
-}
-
-.tr-free p {
-    max-width: var(--tr-measure);
-    margin-top: 1rem;
-    font-size: 1.0625rem;
 }
 
 /*

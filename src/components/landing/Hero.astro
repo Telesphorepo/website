@@ -1,8 +1,8 @@
 ---
 /*
- * Replaces Starlight's Hero. The landing page shows the title, the tagline and the actions next to
- * the felt ticket from the brand, then the one command that runs the server. The 404 page
- * shows the same ticket with a void stamp.
+ * Replaces Starlight's Hero. The landing page shows the title, value proposition and actions next
+ * to the felt ticket from the brand, followed by the supported ecosystems strip and three
+ * outcome pillars. The 404 page shows the same ticket with a void stamp.
  *
  * The ticket file is 720 x 480. The ticket itself is the flat mark at 10x (640 x 400) at offset
  * (40, 32); the margin holds the drop shadow. The void stamp sits on the center of the T's box: the
@@ -18,18 +18,25 @@ const { entry } = Astro.locals.starlightRoute;
 const { data } = entry;
 const { title = data.title, tagline, actions = [] } = data.hero || {};
 const notFound = entry.id === '404';
-// One option on each line, so a phone breaks no line of the command.
-const command = [
-    'docker run -d --name telesphorepo \\',
-    '  -p 8080:8080 \\',
-    '  -v telesphorepo-data:/data \\',
-    '  -v telesphorepo-backups:/backups \\',
-    '  ghcr.io/telesphorepo/telesphorepo:latest',
-].join('\n');
-const facts = [
-    ['One program', 'Go, with SQLite and the web UI inside. No database server and no JVM.'],
-    ['Settings in the web UI', 'You set no environment variable. A change in the web UI applies at once.'],
-    ['Local disk or a bucket', 'Files go on local disk, or in Cloudflare R2, AWS S3 or SeaweedFS.'],
+
+const formats = [
+    'Maven & Gradle',
+    'npm',
+    'Python',
+    'Cargo',
+    'NuGet',
+    'Docker & OCI',
+    'Helm',
+    'Debian',
+    'Arch',
+    'RPM',
+    'Raw files',
+];
+
+const pillars = [
+    ['Zero static secrets', 'Publish from laptops, GitHub Actions and Jenkins with short-lived tokens — never paste deploy keys into CI or config files.'],
+    ['Every repo explains itself', 'Open any repository for copy-paste install and publish snippets pre-filled with your server’s exact address.'],
+    ['Fast everywhere, at scale', 'Sub-millisecond search at a million files, plus global downloads from the nearest Cloudflare R2 region with zero egress fees.'],
 ];
 
 const file = { width: 720, height: 480 };
@@ -56,55 +63,29 @@ const stampAt = `left: ${(tCenter.x / file.width) * 100}%; top: ${(tCenter.y / f
     </div>
 
     {!notFound && (
-        <div class="run tr-paper">
-            <p class="run-title">Run it</p>
-            <div class="run-line">
-                <pre><code>{command.split('\n').map((line) => <span class="line" set:html={line.trimStart().replace(/\//g, '/<wbr>')}/>)}</code></pre>
-                <button type="button" class="copy-button" data-copy-command={command}>
-                    <span data-copy-label aria-live="polite">Copy</span>
-                </button>
-            </div>
-            <p class="run-note">
-                Then open <code>http://localhost:8080</code> and sign in as <code>admin</code>. The
-                password is in the log: <code>docker logs telesphorepo</code>.
-            </p>
+        <div class="ecosystems">
+            <a class="ecosystems-label" href="/repository-addresses/">11 formats, one registry</a>
+            <ul class="format-list" aria-label="Supported artifact formats">
+                {formats.map((name) => (
+                    <li><a href="/repository-addresses/">{name}</a></li>
+                ))}
+            </ul>
         </div>
     )}
 
     {!notFound && (
         <ul class="facts">
-            {facts.map(([title, text]) => (
-                <li><strong>{title}</strong><span>{text}</span></li>
+            {pillars.map(([heading, text]) => (
+                <li><strong>{heading}</strong><span>{text}</span></li>
             ))}
         </ul>
     )}
 </div>
 
-<script>
-    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-command]')) {
-        const label = button.querySelector('[data-copy-label]')!;
-        let reset: number | undefined;
-        button.addEventListener('click', async () => {
-            try {
-                await navigator.clipboard.writeText(button.dataset.copyCommand!);
-                label.textContent = 'Copied';
-            } catch {
-                label.textContent = 'Copy failed';
-            }
-            button.dataset.state = 'done';
-            window.clearTimeout(reset);
-            reset = window.setTimeout(() => {
-                label.textContent = 'Copy';
-                delete button.dataset.state;
-            }, 2000);
-        });
-    }
-</script>
-
 <style>
     /*
-     * From 56rem the copy and the run slip stack on the left, the ticket spans both rows on the
-     * right, and the facts run across both columns under them.
+     * From 56rem the copy sits on the left next to the felt ticket on the right, and the ecosystem
+     * strip and three outcome pillars span the full width below them.
      */
     .tr-hero {
         display: grid;
@@ -117,8 +98,9 @@ const stampAt = `left: ${(tCenter.x / file.width) * 100}%; top: ${(tCenter.y / f
     @media (min-width: 56rem) {
         .tr-hero {
             grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-            grid-template-areas: 'copy ticket' 'run ticket' 'facts facts';
+            grid-template-areas: 'copy ticket' 'ecosystems ecosystems' 'facts facts';
             column-gap: 3rem;
+            row-gap: 2.75rem;
         }
 
         .copy {
@@ -129,8 +111,8 @@ const stampAt = `left: ${(tCenter.x / file.width) * 100}%; top: ${(tCenter.y / f
             grid-area: ticket;
         }
 
-        .run {
-            grid-area: run;
+        .ecosystems {
+            grid-area: ecosystems;
         }
 
         .facts {
@@ -221,124 +203,70 @@ const stampAt = `left: ${(tCenter.x / file.width) * 100}%; top: ${(tCenter.y / f
         opacity: 0.85;
     }
 
-    /* The run slip: the whole install, one line. */
-    .run {
+    /* Supported ecosystems strip: scannable at a glance without weighing down the tagline. */
+    .ecosystems {
         display: flex;
-        flex-direction: column;
-        gap: 0.875rem;
-        padding: 1.25rem;
-        border-radius: 14px;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 1rem;
+        padding-top: 0.5rem;
     }
 
-    @media (min-width: 56rem) {
-        .run {
-            padding: 1.5rem;
-        }
-    }
-
-    .run pre {
-        margin: 0;
-        overflow-x: auto;
-    }
-
-    .run p {
-        margin: 0;
-    }
-
-    .run-title {
-        color: var(--tr-heading);
-        font-size: 1.0625rem;
-        font-weight: 600;
-        letter-spacing: -0.015em;
-    }
-
-    .run-line {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 0.75rem;
-        align-items: start;
-        padding: 0.875rem 0.75rem 0.875rem 1rem;
-        border-radius: 8px;
-        background-color: var(--tr-page);
-        box-shadow: inset 0 1px 2px rgb(5 7 26 / 0.35);
-    }
-
-    @media (max-width: 47.99rem) {
-        .run-line {
-            grid-template-columns: minmax(0, 1fr);
-        }
-
-        .copy-button {
-            justify-self: end;
-        }
-    }
-
-    /*
-     * Each line after the first is indented 2ch. A line too long for a phone wraps 2ch further in,
-     * so the wrap reads as one line.
-     */
-    .run-line .line {
-        display: block;
-        padding-inline-start: 2ch;
-        text-indent: -2ch;
-        white-space: pre-wrap;
-    }
-
-    .run-line .line + .line {
-        padding-inline-start: 4ch;
-    }
-
-    .run-line code {
-        color: var(--tr-heading);
-        font-family: var(--sl-font-mono);
-        font-size: 0.8125rem;
-        background: none;
-        padding: 0;
-        line-height: 1.7;
-        overflow-wrap: break-word;
-    }
-
-    .copy-button {
-        padding: 0.375rem 0.875rem;
-        border: 0;
-        border-radius: 8px;
-        background-color: var(--tr-raised);
-        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 0 rgb(5 7 26 / 0.4);
-        color: var(--tr-heading);
-        font: inherit;
-        font-size: 0.8125rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: background-color 150ms ease;
-    }
-
-    .copy-button:hover {
-        background-color: var(--tr-hover);
-    }
-
-    .copy-button:active {
-        translate: 0 1px;
-        box-shadow: none;
-    }
-
-    .copy-button[data-state='done'] {
-        background-color: var(--tr-gold);
-        color: var(--tr-gold-ink);
-    }
-
-    .run-note {
+    .ecosystems-label {
         color: var(--tr-muted);
-        font-size: 0.875rem;
-        line-height: 1.55;
-    }
-
-    .run-note code {
-        color: var(--tr-body);
-        font-family: var(--sl-font-mono);
         font-size: 0.8125rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: color 150ms ease;
     }
 
-    /* Three facts under the slip: in a row from 48rem, stacked on a phone. */
+    .ecosystems-label:hover {
+        color: var(--tr-link);
+    }
+
+    .format-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .format-list li {
+        margin: 0;
+    }
+
+    .format-list a {
+        display: inline-block;
+        padding: 0.25rem 0.65rem;
+        border: 1px solid var(--tr-line-strong);
+        border-radius: 999px;
+        background-color: var(--tr-surface);
+        color: var(--tr-body);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        line-height: 1.4;
+        text-decoration: none;
+        transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+
+    .format-list a:hover {
+        border-color: var(--tr-accent);
+        background-color: var(--tr-hover);
+        color: var(--tr-heading);
+    }
+
+    .format-list a:focus-visible,
+    .ecosystems-label:focus-visible {
+        outline: 2px solid var(--tr-accent);
+        outline-offset: 2px;
+    }
+
+    /* Three outcome pillars: in a row from 48rem, stacked on a phone. */
     .facts {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
@@ -380,7 +308,8 @@ const stampAt = `left: ${(tCenter.x / file.width) * 100}%; top: ${(tCenter.y / f
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .copy-button {
+        .ecosystems-label,
+        .format-list a {
             transition: none;
         }
     }

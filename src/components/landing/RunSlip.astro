@@ -1,0 +1,169 @@
+---
+/*
+ * The tactile "Run it" slip: one Docker command to launch Telesphorepo locally, with a copy button.
+ */
+const command = [
+    'docker run -d --name telesphorepo \\',
+    '  -p 8080:8080 \\',
+    '  -v telesphorepo-data:/data \\',
+    '  -v telesphorepo-backups:/backups \\',
+    '  ghcr.io/telesphorepo/telesphorepo:latest',
+].join('\n');
+---
+
+<div class="tr-run tr-paper not-content">
+    <p class="tr-run-title">Run locally with Docker</p>
+    <div class="tr-run-line">
+        <pre><code>{command.split('\n').map((line, i, all) => <><span class="line" set:html={line.trimStart().replace(/\//g, '/<wbr>')}/>{i < all.length - 1 ? '\n' : ''}</>)}</code></pre>
+        <button type="button" class="tr-copy-button" data-copy-command={command}>
+            <span data-copy-label aria-live="polite">Copy</span>
+        </button>
+    </div>
+    <p class="tr-run-note">
+        Open <code>http://localhost:8080</code> and sign in as <code>admin</code>. The generated
+        password is in <code>docker logs telesphorepo</code>.
+    </p>
+</div>
+
+<script>
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-command]')) {
+        const label = button.querySelector('[data-copy-label]')!;
+        let reset: number | undefined;
+        button.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(button.dataset.copyCommand!);
+                label.textContent = 'Copied';
+            } catch {
+                label.textContent = 'Copy failed';
+            }
+            button.dataset.state = 'done';
+            window.clearTimeout(reset);
+            reset = window.setTimeout(() => {
+                label.textContent = 'Copy';
+                delete button.dataset.state;
+            }, 2000);
+        });
+    }
+</script>
+
+<style>
+    .tr-run {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        padding: 1.25rem;
+        border-radius: 14px;
+    }
+
+    @media (min-width: 56rem) {
+        .tr-run {
+            padding: 1.5rem;
+        }
+    }
+
+    .tr-run pre {
+        margin: 0;
+        overflow-x: auto;
+    }
+
+    .tr-run p {
+        margin: 0;
+    }
+
+    .tr-run-title {
+        color: var(--tr-heading);
+        font-size: 1.0625rem;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+    }
+
+    .tr-run-line {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.75rem;
+        align-items: start;
+        padding: 0.875rem 0.75rem 0.875rem 1rem;
+        border-radius: 8px;
+        background-color: var(--tr-page);
+        box-shadow: inset 0 1px 2px rgb(5 7 26 / 0.35);
+    }
+
+    @media (max-width: 47.99rem) {
+        .tr-run-line {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .tr-copy-button {
+            justify-self: end;
+        }
+    }
+
+    .tr-run-line .line {
+        display: block;
+        padding-inline-start: 2ch;
+        text-indent: -2ch;
+        white-space: pre-wrap;
+    }
+
+    .tr-run-line .line + .line {
+        padding-inline-start: 4ch;
+    }
+
+    .tr-run-line code {
+        display: flex;
+        flex-direction: column;
+        color: var(--tr-heading);
+        font-family: var(--sl-font-mono);
+        font-size: 0.8125rem;
+        background: none;
+        padding: 0;
+        line-height: 1.7;
+        overflow-wrap: break-word;
+    }
+
+    .tr-copy-button {
+        padding: 0.375rem 0.875rem;
+        border: 0;
+        border-radius: 8px;
+        background-color: var(--tr-raised);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 0 rgb(5 7 26 / 0.4);
+        color: var(--tr-heading);
+        font: inherit;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 150ms ease;
+    }
+
+    .tr-copy-button:hover {
+        background-color: var(--tr-hover);
+    }
+
+    .tr-copy-button:active {
+        translate: 0 1px;
+        box-shadow: none;
+    }
+
+    .tr-copy-button[data-state='done'] {
+        background-color: var(--tr-gold);
+        color: var(--tr-gold-ink);
+    }
+
+    .tr-run-note {
+        color: var(--tr-muted);
+        font-size: 0.875rem;
+        line-height: 1.55;
+    }
+
+    .tr-run-note code {
+        color: var(--tr-body);
+        font-family: var(--sl-font-mono);
+        font-size: 0.8125rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .tr-copy-button {
+            transition: none;
+        }
+    }
+</style>
