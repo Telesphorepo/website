@@ -1,8 +1,8 @@
 ---
 /*
  * Replaces Starlight's Hero. The landing page shows the title, value proposition and actions next
- * to the felt ticket from the brand, followed by a clean format line and three outcome pillars.
- * The 404 page shows the same ticket with a void stamp.
+ * to the felt ticket from the brand, followed by the moving format logo marquee and three outcome
+ * pillars. The 404 page shows the same ticket with a void stamp.
  *
  * The ticket file is 720 x 480. The ticket itself is the flat mark at 10x (640 x 400) at offset
  * (40, 32); the margin holds the drop shadow. The void stamp sits on the center of the T's box: the
@@ -12,6 +12,8 @@
  * (public/brand/ticket-*.webp). Phone browsers draw an <img> SVG with filters at low resolution,
  * which blurs the felt. Render them again with sharp when the SVG changes.
  */
+import FormatMarquee from './FormatMarquee.astro';
+
 const srcset = [720, 1440, 2160].map((w) => `/brand/ticket-${w}.webp ${w}w`).join(', ');
 
 const { entry } = Astro.locals.starlightRoute;
@@ -19,23 +21,9 @@ const { data } = entry;
 const { title = data.title, tagline, actions = [] } = data.hero || {};
 const notFound = entry.id === '404';
 
-const formats = [
-    'Maven & Gradle',
-    'npm',
-    'Python',
-    'Cargo',
-    'NuGet',
-    'Docker & OCI',
-    'Helm',
-    'Debian',
-    'Arch',
-    'RPM',
-    'Raw',
-];
-
 const pillars = [
     ['Zero static secrets', 'Publish from laptops, GitHub Actions, and Jenkins with short-lived tokens. Never paste deploy keys into CI or config files.'],
-    ['Every repo explains itself', 'Open any repository for copy-paste install and publish snippets, pre-filled with your server’s exact address.'],
+    ['Built to get out of your way', 'Nobody has time to figure out an artifact server. Every repo hands you the exact setup snippets pre-filled with your URL. Copy, paste, and get back to work.'],
     ['Fast everywhere, at scale', 'Sub-millisecond search at a million files, plus global downloads from the nearest Cloudflare R2 region with zero egress fees.'],
 ];
 
@@ -63,12 +51,9 @@ const stampAt = `left: ${(tCenter.x / file.width) * 100}%; top: ${(tCenter.y / f
     </div>
 
     {!notFound && (
-        <p class="ecosystems">
-            <a href="/repository-addresses/" class="ecosystems-link">
-                <span class="ecosystems-label">11 formats</span>
-                <span class="ecosystems-list">{formats.join(' · ')}</span>
-            </a>
-        </p>
+        <div class="ecosystems">
+            <FormatMarquee />
+        </div>
     )}
 
     {!notFound && (
@@ -82,8 +67,8 @@ const stampAt = `left: ${(tCenter.x / file.width) * 100}%; top: ${(tCenter.y / f
 
 <style>
     /*
-     * From 56rem the copy sits on the left next to the felt ticket on the right, and the format
-     * line and three outcome pillars span the full width below them.
+     * From 56rem the copy sits on the left next to the felt ticket on the right, and the moving
+     * format logo marquee and three outcome pillars span the full width below them.
      */
     .tr-hero {
         display: grid;
@@ -111,6 +96,7 @@ const stampAt = `left: ${(tCenter.x / file.width) * 100}%; top: ${(tCenter.y / f
 
         .ecosystems {
             grid-area: ecosystems;
+            min-width: 0;
         }
 
         .facts {
@@ -201,46 +187,6 @@ const stampAt = `left: ${(tCenter.x / file.width) * 100}%; top: ${(tCenter.y / f
         opacity: 0.85;
     }
 
-    /* Flat typographic format line: scannable without pill clutter. */
-    .ecosystems {
-        margin: 0;
-    }
-
-    .ecosystems-link {
-        display: inline-flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 0.375rem 1rem;
-        color: inherit;
-        text-decoration: none;
-    }
-
-    .ecosystems-label {
-        color: var(--tr-link);
-        font-size: 0.8125rem;
-        font-weight: 600;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        white-space: nowrap;
-    }
-
-    .ecosystems-list {
-        color: var(--tr-muted);
-        font-size: 0.9375rem;
-        line-height: 1.55;
-        transition: color 150ms ease;
-    }
-
-    .ecosystems-link:hover .ecosystems-list {
-        color: var(--tr-heading);
-    }
-
-    .ecosystems-link:focus-visible {
-        outline: 2px solid var(--tr-accent);
-        outline-offset: 4px;
-        border-radius: 4px;
-    }
-
     /* Three outcome pillars: in a row from 48rem, stacked on a phone. */
     .facts {
         display: grid;
@@ -280,11 +226,5 @@ const stampAt = `left: ${(tCenter.x / file.width) * 100}%; top: ${(tCenter.y / f
         font-size: 0.9375rem;
         line-height: 1.55;
         text-wrap: pretty;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .ecosystems-list {
-            transition: none;
-        }
     }
 </style>
