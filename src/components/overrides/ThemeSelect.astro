@@ -2,10 +2,10 @@
 /*
  * Replaces Starlight's native <select> with a button and a listbox panel: Auto, Dark and Light.
  * It keeps Starlight's contract: the "starlight-theme" localStorage key with the values '' (auto),
- * 'dark' and 'light', the data-theme attribute on <html>, auto mode that follows
- * prefers-color-scheme, and StarlightThemeProvider.updatePickers(), which swaps the icon
- * (svg.label-icon) in every picker. Dark is the default: a missing key means 'dark'
- * (a head script in astro.config.mjs stores it on the first visit).
+ * 'dark' and 'light', the data-theme attribute on <html>, and auto mode that follows
+ * prefers-color-scheme. The trigger holds one icon per theme, and CSS shows the one whose option
+ * is selected. Dark is the default: a missing key means 'dark' (a head script in
+ * astro.config.mjs stores it on the first visit).
  */
 import { Icon } from '@astrojs/starlight/components';
 
@@ -27,7 +27,7 @@ const options = [
         aria-controls={`${id}-list`}
         aria-labelledby={`${id}-label ${id}-value`}
     >
-        <Icon name="moon" class="label-icon" />
+        {options.map((option) => <Icon name={option.icon} class={`label-icon label-icon-${option.value}`} />)}
         <span id={`${id}-value`} class="value">{options[1].label}</span>
         <Icon name="down-caret" class="caret" />
     </button>
@@ -57,8 +57,10 @@ const options = [
             var stored = localStorage.getItem('starlight-theme');
             if (stored !== null) theme = stored || 'auto';
         } catch (e) {}
-        StarlightThemeProvider.updatePickers(theme);
         document.querySelectorAll('starlight-theme-select').forEach(function (picker) {
+            picker.querySelectorAll('[role="option"]').forEach(function (option) {
+                option.setAttribute('aria-selected', String(option.dataset.value === theme));
+            });
             var option = picker.querySelector('[data-value="' + theme + '"]');
             var value = picker.querySelector('.value');
             if (option && value) value.textContent = option.dataset.label;
@@ -68,8 +70,6 @@ const options = [
 
 <script>
     type Theme = 'auto' | 'dark' | 'light';
-
-    declare const StarlightThemeProvider: { updatePickers(theme?: Theme): void };
 
     /** Key in `localStorage` that Starlight stores the theme under. */
     const storageKey = 'starlight-theme';
@@ -99,7 +99,6 @@ const options = [
 
     /** Apply a theme to the page and show it in every picker. */
     function onThemeChange(theme: Theme): void {
-        StarlightThemeProvider.updatePickers(theme);
         document.documentElement.dataset.theme = theme === 'auto' ? getPreferredColorScheme() : theme;
         storeTheme(theme);
         document.querySelectorAll<TrThemeSelect>('starlight-theme-select').forEach((picker) => {
@@ -278,6 +277,13 @@ const options = [
 
     .label-icon {
         font-size: 0.875rem;
+    }
+
+    /* Only the icon of the selected theme shows. */
+    starlight-theme-select:has([data-value='auto'][aria-selected='false']) .label-icon-auto,
+    starlight-theme-select:has([data-value='dark'][aria-selected='false']) .label-icon-dark,
+    starlight-theme-select:has([data-value='light'][aria-selected='false']) .label-icon-light {
+        display: none;
     }
 
     .caret {
