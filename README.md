@@ -57,5 +57,6 @@ lockup and mark. The landing hero and the 404 page use `ticket-skeuomorphic.svg`
 
 ## Deploy
 
-Cloudflare builds and deploys the site from this repository. The Worker settings are in
-`wrangler.jsonc`.
+Cloudflare builds and deploys the site from this repository with the `cf` CLI: the build
+command is `bun run build`, and the deploy command is `npx cf deploy --prebuilt`. The Worker
+settings are in `cloudflare.config.ts`.
