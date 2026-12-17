@@ -11,7 +11,7 @@ You need [bun](https://bun.sh).
 ```sh
 bun install
 bun run dev      # local dev server at http://localhost:4321
-bun run build    # production build in dist/
+bun run build    # production build in .cloudflare/output/
 bun run preview  # serve the production build
 ```
 
